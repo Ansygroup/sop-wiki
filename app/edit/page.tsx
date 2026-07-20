@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import Sidebar from "@/components/Sidebar";
-import { useStore, exportJson, type Store } from "@/lib/store";
+import { useStore, exportJson, exportTsSource, EDIT_PASSPHRASE, type Store } from "@/lib/store";
 import type { Sop, Category } from "@/lib/sops";
 
 const EMPTY: Sop = {
@@ -19,6 +19,8 @@ const EMPTY: Sop = {
 
 export default function EditPage() {
   const { store, setStore, hydrated, reset } = useStore();
+  const [locked, setLocked] = useState(true);
+  const [pass, setPass] = useState("");
   const [editing, setEditing] = useState<Sop | null>(null);
   const [showImport, setShowImport] = useState(false);
   const [importText, setImportText] = useState("");
@@ -27,6 +29,15 @@ export default function EditPage() {
   function flash(m: string) {
     setMsg(m);
     setTimeout(() => setMsg(""), 2500);
+  }
+
+  function unlock() {
+    if (pass === EDIT_PASSPHRASE) {
+      setLocked(false);
+      setPass("");
+    } else {
+      flash("Wrong passphrase.");
+    }
   }
 
   function newSop() {
@@ -97,6 +108,38 @@ export default function EditPage() {
     );
   }
 
+  if (locked) {
+    return (
+      <div className="flex min-h-screen">
+        <Sidebar />
+        <main className="flex-1 bg-grid">
+          <div className="mx-auto flex max-w-sm flex-col items-center px-6 py-32">
+            <div className="text-xs font-semibold uppercase tracking-[0.2em] text-stone">Locked</div>
+            <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-ink">Editor access</h1>
+            <p className="mt-2 text-center text-sm text-ink/60">
+              Enter the passphrase to edit SOPs.
+            </p>
+            <input
+              type="password"
+              value={pass}
+              onChange={(e) => setPass(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && unlock()}
+              placeholder="passphrase"
+              className="mt-5 w-full rounded-lg border border-stone/40 bg-white px-4 py-3 text-center text-sm outline-none focus:border-sage focus:ring-2 focus:ring-sage/40"
+            />
+            <button
+              onClick={unlock}
+              className="mt-3 w-full rounded-lg bg-ink px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-ink/90"
+            >
+              Unlock
+            </button>
+            {msg && <div className="mt-3 text-sm font-medium text-ink">{msg}</div>}
+          </div>
+        </main>
+      </div>
+    );
+  }
+
   return (
     <div className="flex min-h-screen">
       <Sidebar />
@@ -115,6 +158,15 @@ export default function EditPage() {
             <div className="flex flex-wrap gap-2">
               <button onClick={download} className="rounded-full border border-stone/40 px-4 py-2 text-sm font-medium text-ink transition hover:bg-sage/30">
                 Export JSON
+              </button>
+              <button
+                onClick={() => {
+                  navigator.clipboard.writeText(exportTsSource(store));
+                  flash("sops.ts copied to clipboard.");
+                }}
+                className="rounded-full border border-stone/40 px-4 py-2 text-sm font-medium text-ink transition hover:bg-sage/30"
+              >
+                Copy sops.ts
               </button>
               <button onClick={() => setShowImport(true)} className="rounded-full border border-stone/40 px-4 py-2 text-sm font-medium text-ink transition hover:bg-sage/30">
                 Import JSON

@@ -5,6 +5,10 @@ import { categories as seedCategories, sops as seedSops, type Sop, type Category
 
 const KEY = "ansy-sop-wiki:v1";
 
+// Simple client-side gate. Not real security — keeps the editor out of casual view.
+// Change this to rotate the passphrase.
+export const EDIT_PASSPHRASE = "ansy-ops";
+
 export type Store = {
   sops: Sop[];
   categories: Category[];
@@ -56,4 +60,68 @@ export function useStore() {
 
 export function exportJson(s: Store): string {
   return JSON.stringify(s, null, 2);
+}
+
+function tsString(v: string): string {
+  return JSON.stringify(v);
+}
+
+function tsStep(st: { title: string; detail: string }): string {
+  return `      { title: ${tsString(st.title)}, detail: ${tsString(st.detail)} }`;
+}
+
+// Emit a ready-to-paste TypeScript module matching lib/sops.ts shape.
+export function exportTsSource(s: Store): string {
+  const cats = s.categories
+    .map(
+      (c) =>
+        `  {\n    slug: ${tsString(c.slug)},\n    title: ${tsString(c.title)},\n    blurb: ${tsString(c.blurb)},\n  },`
+    )
+    .join("\n");
+
+  const sops = s.sops
+    .map((sop) => {
+      const steps = sop.steps
+        .filter((st) => st.title.trim() || st.detail.trim())
+        .map(tsStep)
+        .join(",\n");
+      const kpis = (sop.kpis || [])
+        .map((k) => k.trim())
+        .filter(Boolean)
+        .map((k) => `      ${tsString(k)},`)
+        .join("\n");
+      return `  {\n    slug: ${tsString(sop.slug)},\n    title: ${tsString(sop.title)},\n    category: ${tsString(sop.category)},\n    owner: ${tsString(sop.owner)},\n    cadence: ${tsString(sop.cadence)},\n    summary: ${tsString(sop.summary)},\n    steps: [\n${steps}\n    ],\n    kpis: [\n${kpis}\n    ],\n  },`;
+    })
+    .join("\n");
+
+  return `export type Step = {
+  title: string;
+  detail: string;
+};
+
+export type Sop = {
+  slug: string;
+  title: string;
+  category: string;
+  owner: string;
+  cadence: string;
+  summary: string;
+  steps: Step[];
+  kpis?: string[];
+};
+
+export type Category = {
+  slug: string;
+  title: string;
+  blurb: string;
+};
+
+export const categories: Category[] = [
+${cats}
+];
+
+export const sops: Sop[] = [
+${sops}
+];
+`;
 }
