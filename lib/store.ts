@@ -5,10 +5,6 @@ import { categories as seedCategories, sops as seedSops, type Sop, type Category
 
 const KEY = "ansy-sop-wiki:v1";
 
-// Simple client-side gate. Not real security — keeps the editor out of casual view.
-// Change this to rotate the passphrase.
-export const EDIT_PASSPHRASE = "ansy-ops";
-
 export type Store = {
   sops: Sop[];
   categories: Category[];
@@ -18,6 +14,7 @@ function seed(): Store {
   return { sops: seedSops, categories: seedCategories };
 }
 
+// Load persisted edits from this browser (localStorage).
 export function loadStore(): Store {
   if (typeof window === "undefined") return seed();
   try {
@@ -39,6 +36,15 @@ export function saveStore(s: Store) {
 export function resetStore() {
   if (typeof window === "undefined") return;
   window.localStorage.removeItem(KEY);
+}
+
+// Server-side gate: the real key is a Vercel env var, never shipped to the client.
+export async function fetchStore(key: string): Promise<Store> {
+  const res = await fetch("/api/sops", { headers: { "x-ops-key": key } });
+  if (!res.ok) throw new Error("unauthorized");
+  const data = (await res.json()) as Store;
+  if (!data.sops || !data.categories) throw new Error("bad shape");
+  return data;
 }
 
 export function useStore() {

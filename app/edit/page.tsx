@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import Sidebar from "@/components/Sidebar";
-import { useStore, exportJson, exportTsSource, EDIT_PASSPHRASE, type Store } from "@/lib/store";
+import { useStore, exportJson, exportTsSource, fetchStore, type Store } from "@/lib/store";
 import type { Sop, Category } from "@/lib/sops";
 
 const EMPTY: Sop = {
@@ -32,12 +32,17 @@ export default function EditPage() {
   }
 
   function unlock() {
-    if (pass === EDIT_PASSPHRASE) {
-      setLocked(false);
-      setPass("");
-    } else {
-      flash("Wrong passphrase.");
+    if (!pass.trim()) {
+      flash("Enter the passphrase.");
+      return;
     }
+    fetchStore(pass)
+      .then((data) => {
+        setStore(data);
+        setLocked(false);
+        setPass("");
+      })
+      .catch(() => flash("Wrong passphrase."));
   }
 
   function newSop() {
