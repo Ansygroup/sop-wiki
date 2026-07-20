@@ -46,6 +46,11 @@ export const categories: Category[] = [
     title: "Quality & QA",
     blurb: "The gate every deliverable passes through before it reaches the client.",
   },
+  {
+    slug: "security-access",
+    title: "Security & Access",
+    blurb: "Who gets into what, when access is revoked, and how we keep client data boringly safe.",
+  },
 ];
 
 export const sops: Sop[] = [
@@ -331,6 +336,102 @@ export const sops: Sop[] = [
       },
     ],
     kpis: ["0 DoD skips", "rework rate <8%", "first-client-review pass >80%"],
+  },
+  {
+    slug: "iam-access",
+    title: "Access Provisioning (IAM)",
+    category: "security-access",
+    owner: "Ops",
+    cadence: "Per access grant",
+    summary:
+      "Least-privilege access granted on a need-to-know basis, documented, and time-boxed — so client data is only reachable by the people actively working it.",
+    steps: [
+      {
+        title: "Raise the request",
+        detail:
+          "Any access need goes in the #access-request channel with: system, reason, duration, and approver. No informal DM grants.",
+      },
+      {
+        title: "Approve & scope",
+        detail:
+          "The client lead (or ops owner) approves. Grant minimum role — viewer over editor, single-client over org-wide. Set an expiry if temporary.",
+      },
+      {
+        title: "Provision & log",
+        detail:
+          "Ops provisions within 4h of approval. Every grant is logged in the access register with who, what, when, and expiry.",
+      },
+      {
+        title: "Review monthly",
+        detail:
+          "Ops audits the access register monthly. Expired or stale grants are revoked without asking. Report anomalies to the lead.",
+      },
+    ],
+    kpis: ["0 unlogged grants", "100% least-privilege", "stale access = 0 at month end"],
+  },
+  {
+    slug: "offboarding",
+    title: "Team Offboarding",
+    category: "security-access",
+    owner: "Ops",
+    cadence: "Per departure",
+    summary:
+      "The moment someone leaves — planned or not — every key, login, and client conversation is recovered and revoked within 24 hours.",
+    steps: [
+      {
+        title: "Trigger within 1h",
+        detail:
+          "On notice or immediate exit, ops opens an offboarding ticket listing every system the person touched. No delays.",
+      },
+      {
+        title: "Revoke access",
+        detail:
+          "Disable SSO, revoke app logins, remove from client channels and boards. Verify each revocation, don't assume.",
+      },
+      {
+        title: "Recover owned work",
+        detail:
+          "Transfer owned tickets, drives, and in-flight deliverables to the backup owner. Confirm the client sees continuity, not a gap.",
+      },
+      {
+        title: "Close out & notify",
+        detail:
+          "Update the access register, archive their 1:1s, and notify the client lead if they were client-facing. Log completion.",
+      },
+    ],
+    kpis: ["100% access revoked <24h", "0 orphaned deliverables", "client continuity maintained"],
+  },
+  {
+    slug: "weekly-ops-review",
+    title: "Weekly Ops Review",
+    category: "security-access",
+    owner: "Ops Lead",
+    cadence: "Weekly (Mon 09:00)",
+    summary:
+      "A 30-minute weekly pulse that keeps the whole operation honest: what shipped, what's at risk, and what we're fixing next.",
+    steps: [
+      {
+        title: "Pull the numbers",
+        detail:
+          "Before the meeting: sprint completion %, open escalations, access-register drift, and client NPS/feedback from last week.",
+      },
+      {
+        title: "Run the 30-min review",
+        detail:
+          "Agenda: wins, blockers, at-risk clients, process breakdowns. Each item leaves with an owner and a date. No parking lot.",
+      },
+      {
+        title: "Log decisions",
+        detail:
+          "Write the 5-line summary to the ops log: decisions, owners, dates. Share in #ops so async folks stay in sync.",
+      },
+      {
+        title: "Trigger improvements",
+        detail:
+          "Any repeated friction becomes a new or updated SOP. The wiki is a living doc — this review is where it earns its keep.",
+      },
+    ],
+    kpis: ["review held every week", "100% decisions logged", ">=1 SOP improved/month"],
   },
 ];
 
