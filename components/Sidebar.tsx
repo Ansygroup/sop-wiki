@@ -108,8 +108,16 @@ export default function Sidebar() {
             )}
           </nav>
 
-          <div className="border-t border-stone/30 px-6 py-4 text-xs text-stone">
-            v1.0 · Internal · Last reviewed weekly
+          <div className="border-t border-stone/30 px-6 py-4">
+            <Link
+              href="/edit"
+              className="text-xs font-medium text-stone transition hover:text-ink"
+            >
+              ⚙ Edit SOPs
+            </Link>
+            <div className="mt-1 text-xs text-stone">
+              v1.0 · Internal · Last reviewed weekly
+            </div>
           </div>
         </div>
       </aside>
