@@ -70,13 +70,34 @@ export default function EditPage() {
     }
     setStore(next);
     setEditing(null);
+    writeBack(next);
     flash(exists >= 0 ? "Updated." : "Created.");
   }
 
   function del(slug: string) {
     if (!confirm("Delete this SOP?")) return;
-    setStore({ ...store, sops: store.sops.filter((x) => x.slug !== slug) });
+    const next: Store = { ...store, sops: store.sops.filter((x) => x.slug !== slug) };
+    setStore(next);
+    writeBack(next);
     flash("Deleted.");
+  }
+
+  async function writeBack(next: Store) {
+    try {
+      const res = await fetch("/api/sops", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", "x-ops-key": pass || "" },
+        body: JSON.stringify(next),
+      });
+      if (!res.ok) {
+        const j = await res.json().catch(() => ({}));
+        flash("Save failed: " + (j.error || res.status));
+        return;
+      }
+      flash("Saved & deployed.");
+    } catch {
+      flash("Network error saving.");
+    }
   }
 
   function doImport() {
@@ -163,15 +184,6 @@ export default function EditPage() {
             <div className="flex flex-wrap gap-2">
               <button onClick={download} className="rounded-full border border-stone/40 px-4 py-2 text-sm font-medium text-ink transition hover:bg-sage/30">
                 Export JSON
-              </button>
-              <button
-                onClick={() => {
-                  navigator.clipboard.writeText(exportTsSource(store));
-                  flash("sops.ts copied to clipboard.");
-                }}
-                className="rounded-full border border-stone/40 px-4 py-2 text-sm font-medium text-ink transition hover:bg-sage/30"
-              >
-                Copy sops.ts
               </button>
               <button onClick={() => setShowImport(true)} className="rounded-full border border-stone/40 px-4 py-2 text-sm font-medium text-ink transition hover:bg-sage/30">
                 Import JSON
