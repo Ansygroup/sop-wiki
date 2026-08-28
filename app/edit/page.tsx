@@ -178,7 +178,7 @@ export default function EditPage() {
             <div>
               <h1 className="text-3xl font-extrabold tracking-tight text-ink">Edit SOPs</h1>
               <p className="mt-1 text-sm text-ink/60">
-                Changes save to this browser (localStorage). Export the JSON to commit to the repo.
+                Changes save to the repo and auto-deploy — the live site reflects your edits within a minute. Use Export JSON as a local backup.
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
